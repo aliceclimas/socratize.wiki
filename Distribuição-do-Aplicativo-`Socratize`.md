@@ -10,7 +10,7 @@ O aplicativo **Socratize** **não** será distribuído por lojas como Google Pla
 * Com o app em mãos, o psicólogo pode:
 
   * Cadastrar pacientes.
-  * Gerenciar sessões.
+  * Gerenciar o acesso dos pacientes.
   * Distribuir o aplicativo aos pacientes.
 
 ### Pacientes
