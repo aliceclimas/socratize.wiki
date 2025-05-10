@@ -25,13 +25,14 @@ No **Socratize**, o processo de questionamento socrático ocorre por meio de uma
    | **Pontos de Vista Alternativos** | Estimular a consideração de outras interpretações possíveis para a situação.        |
 
 3. **Finalização e Armazenamento**
-
-   * O questionamento só será persistido se o campo do pensamento inicial for preenchido.
+   * O usuário deve inserir um título curto para identificação desse `Questionamento`.
+   * O `Questionamento` só será persistido se o campo do pensamento inicial for preenchido.
    * Uma vez salvo, o histórico inclui:
 
      * Nome do pensamento
      * Data
      * Perguntas selecionadas e respectivas respostas
+     * Pensamento Disfuncional
    * O paciente pode revisitar esse material a qualquer momento.
 
 4. **Classificação por Disfunção Cognitiva**
