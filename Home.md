@@ -1,143 +1,197 @@
+# Documentação Técnica – Socratize
+
 ## Sumário
 
-- [Distribuição e Autenticação](#distribuição-do-aplicativo-–-socratize)
-- [Como funciona](#como-funciona)
-- [Exemplos](#exemplos)
-- [Conclusão](#conclusão)
+1.  [Visão Geral do Aplicativo](#1-visao-geral-do-aplicativo)
+2.  [Distribuição e Acesso](#2-distribuicao-e-acesso)
+    *   [2.1 Tipos de Usuários](#21-tipos-de-usuarios)
+        *   [2.1.1 Psicólogos](#211-psicologos)
+        *   [2.1.2 Pacientes](#212-pacientes)
+3.  [Funcionamento do Questionamento Socrático](#3-funcionamento-do-questionamento-socratico)
+    *   [3.1 Etapas do Processo](#31-etapas-do-processo)
+    *   [3.2 Classificação por Disfunção Cognitiva](#32-classificacao-por-disfuncao-cognitiva)
+4.  [Estrutura de Dados no Firebase](#4-estrutura-de-dados-no-firebase)
+    *   [4.1 Collection `Pergunta`](#41-collection-pergunta)
+    *   [4.2 Collection `DisfuncaoCognitiva`](#42-collection-disfuncaocognitiva)
+    *   [4.3 Documentos de `Questionamento`](#43-documentos-de-questionamento)
+5.  [Exemplos de Uso](#5-exemplos-de-uso)
+6.  [Considerações Finais](#6-consideracoes-finais)
 
-## Distribuição do Aplicativo – Socratize
+---
 
-O aplicativo **Socratize** **não** será distribuído por lojas como Google Play ou Apple Store. O método de aquisição depende do tipo de usuário: **Psicólogo** ou **Paciente**.
+## 1. Visão Geral do Aplicativo
 
-### Psicólogos
+**Socratize** é um aplicativo voltado para o uso clínico por psicólogos, com foco no processo de **questionamento socrático** de pensamentos disfuncionais. Ele simula uma interface de conversa interativa para guiar o paciente por etapas reflexivas baseadas na Terapia Cognitivo-Comportamental (TCC).
 
-* O acesso ao aplicativo é solicitado via site oficial do Socratize.
-* O psicólogo deve preencher um formulário com dados que comprovem sua formação e habilitação profissional.
-* Após a validação dos dados, o aplicativo é fornecido diretamente ao psicólogo.
-* Com o app em mãos, o psicólogo pode:
+---
 
-  * Cadastrar pacientes.
-  * Gerenciar o acesso dos pacientes.
-  * Distribuir o aplicativo aos pacientes.
+## 2. Distribuição e Acesso
 
-### Pacientes
+O Socratize **não será distribuído por lojas de aplicativos** (como Google Play ou Apple Store). A distribuição e o acesso variam conforme o tipo de usuário.
 
-* O aplicativo **não está disponível para download público**.
-* O psicólogo é responsável por registrar o paciente dentro do Socratize, informando:
+### 2.1 Tipos de Usuários
+O sistema Socratize define dois tipos principais de usuários: `Psicólogos` e `Pacientes`.
 
-  * Nome completo
-  * E-mail
-  * Senha provisória
-* O **primeiro acesso do paciente deve ocorrer durante uma sessão** (presencial ou remota).
+#### 2.1.1 Psicólogos
 
-  * Neste momento, o psicólogo gera um **QR Code** no aplicativo.
-  * O paciente escaneia o QR Code para ativar a conta.
-* Após a ativação:
+*   A solicitação do aplicativo é feita pelo **site oficial** do Socratize.
+*   Um formulário é preenchido com dados que comprovem a formação e habilitação profissional.
+*   Após a validação, o app é enviado diretamente ao psicólogo.
+*   O psicólogo poderá:
+    *   Cadastrar pacientes;
+    *   Gerenciar acessos;
+    *   Distribuir o app aos pacientes individualmente.
+*   Representação no Banco de Dados (Exemplo):
+    ```json
+    {
+      "idPsicologo": "psiUnico123",
+      "nomeCompleto": "Dr. Nome Exemplo",
+      "email": "dr.exemplo@socratize.com",
+      "crp": "CRP-00/00000",
+      "habilitado": true,
+      "pacientesIds": ["pacienteA456", "pacienteB789"]
+    }
+    ```
 
-  * O paciente pode acessar normalmente com e-mail e senha.
-  * O QR Code não será mais necessário.
-* Se a conta for desativada:
+#### 2.1.2 Pacientes
 
-  * Será necessário escanear novamente o QR Code (novo ou o anterior, se ainda válido) para reativação.
+*   O aplicativo **não é acessível ao público geral**.
+*   O psicólogo realiza o cadastro do paciente informando:
+    *   Nome completo;
+    *   E-mail;
+    *   Senha provisória.
+*   O **primeiro acesso do paciente deve ocorrer em sessão**:
+    *   Um **QR Code** é gerado pelo psicólogo;
+    *   O paciente escaneia o QR Code para ativar sua conta.
+*   Após ativação:
+    *   O login é feito via e-mail e senha;
+    *   O QR Code não será mais necessário, a menos que a conta seja desativada.
+*   Caso a conta seja desativada:
+    *   Um novo escaneamento de QR Code (atual ou anterior, se válido) será necessário para reativação.
+*   Representação no Banco de Dados (Exemplo):
+    ```json
+    {
+      "idPaciente": "pacienteA456",
+      "nomeCompleto": "Nome Completo do Paciente",
+      "email": "paciente.exemplo@email.com",
+      "idPsicologoAssociado": "psiUnico123",
+      "contaAtiva": true,
+      "primeiroAcessoRealizado": true,
+      "dataCadastro": "2025-05-10T11:00:00Z"
+    }
+    ```
 
-## Questionamento Socrático – Funcionalidade Principal
+---
 
-No **Socratize**, o processo de questionamento socrático ocorre por meio de uma interface de chat, simulando uma conversa interativa com o paciente.
+## 3. Funcionamento do Questionamento Socrático
 
-### Etapas do Processo
+O processo ocorre por meio de um **chat interativo**, que guia o paciente a refletir criticamente sobre um pensamento automático.
 
-1. **Identificação do Pensamento**
+### 3.1 Etapas do Processo
 
-   * O paciente insere uma descrição do pensamento automático que deseja questionar.
-   * Esse pensamento serve como base para o restante da reflexão.
+1.  **Identificação do Pensamento**
+    *   O paciente descreve um pensamento automático negativo.
+2.  **Seleção de Perguntas Socráticas**
+    *   As perguntas estão agrupadas por **categoria**.
+    *   Para cada grupo, o paciente escolhe **uma pergunta** e responde.
+    *   Categorias e objetivos:
 
-2. **Perguntas Socráticas**
+        | Categoria                   | Objetivo                                                                          |
+        |-----------------------------|-----------------------------------------------------------------------------------|
+        | Esclarecimento              | Explorar suposições e detalhes implícitos no pensamento.                            |
+        | Desafio de Suposições       | Questionar crenças subjacentes ou premissas não examinadas.                         |
+        | Evidências                  | Buscar fatos que sustentam ou contradizem o pensamento.                             |
+        | Pontos de Vista Alternativos | Propor interpretações diferentes para a situação apresentada.                       |
 
-   * Em seguida, são apresentadas perguntas agrupadas por tipo. Cada categoria busca conduzir o paciente a analisar o pensamento sob um ângulo específico.
-   * Para cada categoria, o paciente deve selecionar **uma única `Pergunta`**.
-   * Após a seleção, o campo de resposta é desbloqueado para preenchimento.
+### 3.2 Classificação por Disfunção Cognitiva
 
-   **Tipos de pergunta e seus objetivos:**
+*   Após o envio do pensamento inicial pelo paciente, uma IA analisa o conteúdo e classifica a(s) disfunção(ões) cognitiva(s) predominante(s).
+*   Classificações possíveis:
 
-   | Tipo                             | Objetivo                                                                            |
-   | -------------------------------- | ----------------------------------------------------------------------------------- |
-   | **Esclarecimento**               | Levar o paciente a detalhar melhor o que pensa e identificar suposições implícitas. |
-   | **Desafio de Suposições**        | Questionar premissas ocultas ou verdades absolutas atribuídas ao pensamento.        |
-   | **Evidências**                   | Investigar os fatos concretos que apoiam ou contradizem o pensamento.               |
-   | **Pontos de Vista Alternativos** | Estimular a consideração de outras interpretações possíveis para a situação.        |
+    | Nº | Disfunção Cognitiva             | Descrição                                       |
+    | -- | ------------------------------- | ----------------------------------------------- |
+    | 1  | **Personalização**              | Responsabilizar-se por eventos fora de controle |
+    | 2  | **Filtro Mental**               | Focar apenas no negativo, ignorando o positivo  |
+    | 3  | **Generalização Excessiva**     | Conclusões amplas a partir de eventos isolados  |
+    | 4  | **Catastrofização**             | Suposição de cenários extremos ou desastrosos   |
+    | 5  | **Pensamento Dicotômico**       | Ver tudo como "8 ou 80", sem nuances            |
+    | 6  | **Leitura da Mente**            | Presumir o que outros pensam sem evidências     |
+    | 7  | **Raciocínio Emocional**        | Considerar emoções como fatos objetivos         |
+    | 8  | **Desqualificação do Positivo** | Minimizar realizações e feedbacks positivos     |
+    | 9  | **Uso de "Deveria"**            | Expectativas rígidas sobre si ou o mundo        |
 
-3. **Finalização e Armazenamento**
-   * O usuário deve inserir um título curto para identificação desse `Questionamento`.
-   * O `Questionamento` só será persistido se o campo do pensamento inicial for preenchido.
-   * Uma vez salvo, o histórico inclui:
+---
 
-     * Nome do pensamento
-     * Data
-     * Perguntas selecionadas e respectivas respostas
-     * Disfunção Cognitiva
-   * O paciente pode revisitar esse material a qualquer momento.
+## 4. Estrutura de Dados no Firebase
 
-4. **Classificação por Disfunção Cognitiva**
+A seguir estão os formatos dos principais documentos armazenados no banco Firebase.
 
-   * Após o envio, uma IA analisa o pensamento e classifica a(s) disfunção(ões) cognitiva(s) predominante(s), com base no conteúdo digitado.
-   * Classificações possíveis:
+### 4.1 Collection `Pergunta`
 
-     | Nº | Disfunção Cognitiva             | Descrição                                       |
-     | -- | ------------------------------- | ----------------------------------------------- |
-     | 1  | **Personalização**              | Responsabilizar-se por eventos fora de controle |
-     | 2  | **Filtro Mental**               | Focar apenas no negativo, ignorando o positivo  |
-     | 3  | **Generalização Excessiva**     | Conclusões amplas a partir de eventos isolados  |
-     | 4  | **Catastrofização**             | Suposição de cenários extremos ou desastrosos   |
-     | 5  | **Pensamento Dicotômico**       | Ver tudo como "8 ou 80", sem nuances            |
-     | 6  | **Leitura da Mente**            | Presumir o que outros pensam sem evidências     |
-     | 7  | **Raciocínio Emocional**        | Considerar emoções como fatos objetivos         |
-     | 8  | **Desqualificação do Positivo** | Minimizar realizações e feedbacks positivos     |
-     | 9  | **Uso de "Deveria"**            | Expectativas rígidas sobre si ou o mundo        |
-
-# Representação do `Questionamento` no Banco de Dados **Firebase**
-No banco de dados, perguntas são uma collection de nome `Pergunta` com a seguinte estrutura:
-
-```dart
+```json
 {
   "id": "p1",
   "texto": "Qual a evidência de que isso vai acontecer?",
-  "categoria": "esclarecimento",
+  "categoria": "evidencias"
 }
 ```
 
-A Disfunção Cognitiva é armazenada com nome `DisfuncaoCognitiva` com a estrutura:
+### 4.2 Collection `DisfuncaoCognitiva`
 
-```dart
+```json
 {
   "id": "catastrofizacao",
   "titulo": "Catastrofização",
   "descricao": "Você espera que o pior aconteça, mesmo quando há poucas ou nenhuma evidência de que isso vá ocorrer. Frequentemente assume cenários catastróficos sem considerar outras possibilidades.",
-  "exemplo": "Se eu errar uma palavra na apresentação, todos vão achar que sou incompetente.",
+  "exemplo": "Se eu errar uma palavra na apresentação, todos vão achar que sou incompetente."
 }
-
 ```
+*(Nota: Este collection conteria um documento para cada uma das disfunções listadas na seção 3.2)*
 
+### 4.3 Documentos de `Questionamento`
 
-```dart
+```json
 {
-  "idPaciente": "abc123",
+  "idQuestionamento": "qstUnicoXYZ",
+  "idPaciente": "pacienteA456",
+  "idPsicologo": "psiUnico123",
   "titulo": "Apresentação no trabalho",
-  "pensamento": "Acho que vou falhar na apresentação",
-  "pensamentoDisfuncionalId": "catastrofização",
-  "data": "2025-05-09T10:00:00Z",
+  "pensamentoInicial": "Acho que vou falhar na apresentação",
+  "idsDisfuncoesCognitivasDetectadas": ["catastrofizacao", "generalizacaoExcessiva"],
+  "dataCriacao": "2025-05-09T10:00:00Z",
   "respostas": [
     {
-      "perguntaId": "p1",
-      "resposta": "Nenhuma clara, só estou inseguro"
+      "idPergunta": "p1",
+      "textoPergunta": "Qual a evidência de que isso vai acontecer?",
+      "respostaPaciente": "Nenhuma clara, só estou inseguro",
+      "dataResposta": "2025-05-09T10:05:00Z"
     },
     {
-      "perguntaId": "p3",
-      "resposta": "Que ele se preparou bem"
+      "idPergunta": "p3",
+      "textoPergunta": "Se um amigo estivesse nessa situação, o que você diria a ele?",
+      "respostaPaciente": "Que ele se preparou bem e deveria confiar mais em si.",
+      "dataResposta": "2025-05-09T10:10:00Z"
     }
-  ]
+  ],
+  "pensamentoReavaliado": "Posso estar exagerando o risco. Tenho algumas inseguranças, mas também me preparei.",
+  "dataConclusao": "2025-05-09T10:15:00Z"
 }
-
-
 ```
+*(Nota: O exemplo do documento de `Questionamento` foi atualizado para incluir `idsDisfuncoesCognitivasDetectadas` refletindo a nova seção 3.2. Também adicionei uma nota sobre a collection `DisfuncaoCognitiva`.)*
 
 ---
+
+## 5. Exemplos de Uso
+
+Este módulo pode ser usado como:
+
+*   Ferramenta de apoio em sessões de TCC;
+*   Recurso de dever de casa entre sessões;
+*   Diário reflexivo digital;
+*   Histórico pessoal de distorções cognitivas e progresso.
+
+---
+
+## 6. Considerações Finais
+
+O Socratize é uma proposta de digitalização do processo de questionamento socrático, com foco em acessibilidade, estrutura guiada e registro terapêutico. Seu uso depende da mediação de um profissional habilitado, garantindo segurança, acompanhamento e ética clínica. A integração com IA para classificação de disfunções visa enriquecer o processo, oferecendo insights adicionais tanto para o paciente quanto para o terapeuta.
