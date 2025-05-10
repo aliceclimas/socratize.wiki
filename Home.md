@@ -2,20 +2,20 @@
 
 ## Sumário
 
-1.  [Visão Geral do Aplicativo](#1-visao-geral-do-aplicativo)
-2.  [Distribuição e Acesso](#2-distribuicao-e-acesso)
-    *   [2.1 Tipos de Usuários](#21-tipos-de-usuarios)
-        *   [2.1.1 Psicólogos](#211-psicologos)
+1.  [Visão Geral do Aplicativo](#1-visão-geral-do-aplicativo)
+2.  [Distribuição e Acesso](#2-distribuição-e-acesso)
+    *   [2.1 Tipos de Usuários](#21-tipos-de-usuários)
+        *   [2.1.1 Psicólogos](#211-psicólogos)
         *   [2.1.2 Pacientes](#212-pacientes)
-3.  [Funcionamento do Questionamento Socrático](#3-funcionamento-do-questionamento-socratico)
+3.  [Funcionamento do Questionamento Socrático](#3-funcionamento-do-questionamento-socrático)
     *   [3.1 Etapas do Processo](#31-etapas-do-processo)
-    *   [3.2 Classificação por Disfunção Cognitiva](#32-classificacao-por-disfuncao-cognitiva)
+    *   [3.2 Classificação por Disfunção Cognitiva](#32-classificação-por-disfunção-cognitiva)
 4.  [Estrutura de Dados no Firebase](#4-estrutura-de-dados-no-firebase)
     *   [4.1 Collection `Pergunta`](#41-collection-pergunta)
     *   [4.2 Collection `DisfuncaoCognitiva`](#42-collection-disfuncaocognitiva)
     *   [4.3 Documentos de `Questionamento`](#43-documentos-de-questionamento)
 5.  [Exemplos de Uso](#5-exemplos-de-uso)
-6.  [Considerações Finais](#6-consideracoes-finais)
+6.  [Considerações Finais](#6-considerações-finais)
 
 ---
 
