@@ -12,7 +12,7 @@ No **Socratize**, o processo de questionamento socrático ocorre por meio de uma
 2. **Perguntas Socráticas**
 
    * Em seguida, são apresentadas perguntas agrupadas por tipo. Cada categoria busca conduzir o paciente a analisar o pensamento sob um ângulo específico.
-   * Para cada categoria, o paciente deve selecionar **uma única pergunta**.
+   * Para cada categoria, o paciente deve selecionar **uma única `Pergunta`**.
    * Após a seleção, o campo de resposta é desbloqueado para preenchimento.
 
    **Tipos de pergunta e seus objetivos:**
@@ -32,7 +32,7 @@ No **Socratize**, o processo de questionamento socrático ocorre por meio de uma
      * Nome do pensamento
      * Data
      * Perguntas selecionadas e respectivas respostas
-     * Pensamento Disfuncional
+     * Disfunção Cognitiva
    * O paciente pode revisitar esse material a qualquer momento.
 
 4. **Classificação por Disfunção Cognitiva**
@@ -51,5 +51,51 @@ No **Socratize**, o processo de questionamento socrático ocorre por meio de uma
      | 7  | **Raciocínio Emocional**        | Considerar emoções como fatos objetivos         |
      | 8  | **Desqualificação do Positivo** | Minimizar realizações e feedbacks positivos     |
      | 9  | **Uso de "Deveria"**            | Expectativas rígidas sobre si ou o mundo        |
+
+# Representação do `Questionamento` no Banco de Dados **Firebase**
+No banco de dados, perguntas são uma collection de nome `Pergunta` com a seguinte estrutura:
+
+```dart
+{
+  "id": "p1",
+  "texto": "Qual a evidência de que isso vai acontecer?",
+  "categoria": "esclarecimento",
+}
+```
+
+A Disfunção Cognitiva é armazenada com nome `DisfuncaoCognitiva` com a estrutura:
+
+```dart
+{
+  "id": "catastrofizacao",
+  "titulo": "Catastrofização",
+  "descricao": "Você espera que o pior aconteça, mesmo quando há poucas ou nenhuma evidência de que isso vá ocorrer. Frequentemente assume cenários catastróficos sem considerar outras possibilidades.",
+  "exemplo": "Se eu errar uma palavra na apresentação, todos vão achar que sou incompetente.",
+}
+
+```
+
+
+```dart
+{
+  "idPaciente": "abc123",
+  "titulo": "Apresentação no trabalho",
+  "pensamento": "Acho que vou falhar na apresentação",
+  "pensamentoDisfuncionalId": "catastrofização",
+  "data": "2025-05-09T10:00:00Z",
+  "respostas": [
+    {
+      "perguntaId": "p1",
+      "resposta": "Nenhuma clara, só estou inseguro"
+    },
+    {
+      "perguntaId": "p3",
+      "resposta": "Que ele se preparou bem"
+    }
+  ]
+}
+
+
+```
 
 ---
